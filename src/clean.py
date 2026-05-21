@@ -13,7 +13,7 @@ def main() -> None:
 
     df = pd.read_csv(input_path)
 
-    # Drop rows with any missing fields
+    # Drop rows with missing values in any original field
     df = df.dropna()
 
     # Keep only valid event types
@@ -21,13 +21,21 @@ def main() -> None:
 
     # Convert duration_seconds to numeric
     df["duration_seconds"] = pd.to_numeric(df["duration_seconds"], errors="coerce")
+
+    # Drop rows with invalid/non-numeric duration
     df = df.dropna()
 
-    # Keep only positive durations
+    # Keep only positive integer durations
     df = df[df["duration_seconds"] > 0]
+    df = df[df["duration_seconds"] % 1 == 0]
+
+    # Save duration_seconds as an actual integer, not 46.0
+    df["duration_seconds"] = df["duration_seconds"].astype(int)
 
     # Parse timestamps with mixed formats
     df["timestamp"] = pd.to_datetime(df["timestamp"], errors="coerce", format="mixed")
+
+    # Drop rows with invalid timestamps
     df = df.dropna()
 
     # Normalize timestamp to ISO 8601 format
